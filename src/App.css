@@ -1,38 +1,359 @@
-.App {
-  text-align: center;
+/* =======================
+   RESET / BASE
+======================= */
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+body {
+    margin: 0;
+    background: #f0f2f5;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+.app {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+/* =======================
+   LAYOUT
+======================= */
+.chat-container {
+    width: 380px;
+    height: 600px;
+    background: #ffffff;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
 }
 
-.App-link {
-  color: #61dafb;
+.chat-header {
+    padding: 14px;
+    background: #0d6efd;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.chat-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    background: linear-gradient(#eef1f5, #e6e9ef);
 }
+
+/* =======================
+   MESSAGES
+======================= */
+.message {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.25s ease-in;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.assistant {
+    justify-content: flex-start;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Bubble */
+.bubble {
+    padding: 12px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.45;
+    word-wrap: break-word;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.message.user .bubble {
+    background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+    color: #fff;
+    border-bottom-right-radius: 6px;
+}
+
+.message.assistant .bubble {
+    background: #fff;
+    color: #212529;
+    border-bottom-left-radius: 6px;
+}
+
+/* Row holding bubble + side actions */
+.message-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Time under bubble (small + subtle) */
+.message-time {
+    margin-top: 8px;
+    font-size: 10px;
+    color: #9ca3af;
+    font-weight: 400;
+    line-height: 1;
+    margin-left: 52px; /* aligns under bubble (avatar width + gap) */
+}
+
+/* =======================
+   AVATARS
+======================= */
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.avatar.assistant {
+    background: #e9ecef;
+    border: 1px solid #dee2e6;
+}
+
+.avatar.user {
+    background: #0d6efd;
+    color: #fff;
+}
+
+/* Animated bot avatar while typing */
+.avatar-typing {
+    animation: botPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes botPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+/* =======================
+   SIDE ACTIONS (👍👎)
+======================= */
+.side-actions {
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.message.assistant:hover .side-actions {
+    opacity: 1;
+}
+
+.side-actions button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    opacity: 0.7;
+}
+
+.side-actions button:hover {
+    transform: translateY(-1px);
+    background: #f1f5f9;
+    opacity: 1;
+}
+
+.side-actions button.active {
+    background: #e7f1ff;
+    border-color: #0d6efd;
+    opacity: 1;
+}
+
+/* =======================
+   TYPING INDICATOR (3 DOTS)
+======================= */
+.typing-row {
+    align-items: flex-end;
+}
+
+.bubble.typing {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    min-width: 54px;
+}
+
+.bubble.typing span {
+    width: 7px;
+    height: 7px;
+    background: #6c757d;
+    border-radius: 50%;
+    animation: typingBlink 1.2s infinite both;
+}
+
+.bubble.typing span:nth-child(2) { animation-delay: 0.15s; }
+.bubble.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typingBlink {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+}
+
+/* =======================
+   INPUT BAR
+======================= */
+.chat-input {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 14px;
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+}
+
+.chat-input input {
+    flex: 1;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    outline: none;
+    font-size: 15px;
+}
+
+.chat-input input:focus {
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+    border-color: #0d6efd;
+}
+
+.chat-input input:disabled {
+    background: #f1f1f1;
+    cursor: not-allowed;
+}
+
+/* Record button */
+.record-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    padding: 0;
+    border: none;
+    background: #6c757d;
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.record-btn.active {
+    background: #dc3545;
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.6); }
+    70%  { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+/* Send (arrow) button */
+.send-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: #adb5bd; /* gray by default */
+    color: #fff;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.send-btn.active {
+    background: #0d6efd;
+    cursor: pointer;
+}
+
+.send-btn.active:hover {
+    transform: translateY(-2px) scale(1.05);
+    background: #0b5ed7;
+}
+
+.send-btn:disabled {
+    background: #adb5bd;
+    cursor: not-allowed;
+    transform: none;
+}
+.plus-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.plus-btn {
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;     /* transparent */
+    color: #6b7280;              /* neutral gray */
+    font-size: 26px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.plus-btn:hover {
+    /*background: #f1f5f9;         !* light hover ring *!*/
+    /*color: #111827;*/
+}
+
+.plus-btn:active {
+    /*background: #e5e7eb;*/
+}
+
+
+.plus-menu {
+    position: absolute;
+    bottom: 56px;          /* shows ABOVE the + */
+    left: 0;
+    min-width: 180px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 50;
+}
+
+.plus-menu button {
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 10px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/*.plus-menu button:hover {*/
+/*    background: #f1f5f9;*/
+/*}*/
